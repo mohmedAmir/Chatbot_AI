@@ -2,70 +2,87 @@
 
 An AI-powered chatbot built with **Python** and **Streamlit**, designed to handle multi-language input and provide intelligent responses using NLP models.
 
----
+## Project Structure:
 
-##  Project Structure
 ```
 chatbot_ai/
 ├── app/
-│ ├── init.py
-│ ├── config/
-│ │ └── settings.py
-│ ├── chatbot/
-│ │ └── controller.py
-│ ├── nlp/
-│ │ ├── model_loader.py
-│ │ └── inference.py
-│ ├── ui/
-│ │ └── web_ui.py
-│ └── utils/
-│ └── helper.py
-├── .vscode/
+│   ├── __init__.py
+│   ├── config/
+│   │   └── settings.py
+│   ├── chatbot/
+│   │   └── controller.py
+│   ├── nlp/
+│   │   ├── model_loader.py
+│   │   ├── inference.py
+│   │   ├── preprocess.py
+│   │   ├── retriever.py
+│   │   └── memory.py
+│   ├── ui/
+│   │   ├── web_ui.py
+│   │   ├── components.py
+│   │   └── styles.py
+│   └── utils/
+│       └── helpers.py
+├── data/                  
+│   └── ...
+├── .env                   # Environment variables
+├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
----
+Features
 
-## Features
+Modular, clean project structure
 
-- Modular, clean project structure
-- Streamlit web UI for chat interaction
-- NLP layer for embedding and response generation
-- Multi-language input support
-- Easy to extend with new AI models
+Streamlit web UI for chat interaction
 
----
+NLP layer for embedding and response generation
 
-## Installation
+Multi-language input support (Arabic & English)
 
-1. Clone the repository:
+Chat history stored in memory
 
-```bash
+Easy to extend with new AI models
+
+# Installation
+
+### Clone the repository:
+
+```
 git clone https://github.com/USERNAME/chatbot-ai-streamlit.git
 cd chatbot-ai-streamlit
 ```
-Create and activate a Python environment (optional but recommended):
+
+#### Create and activate a Python environment (optional but recommended):
 ```
 conda create -n chatbot python=3.12
 conda activate chatbot
 ```
-# Install dependencies:
-```bash
 
+## Install dependencies:
+```
 pip install -r requirements.txt
 ```
- ### Running the Chatbot
- ```bash
 
+## Running the Chatbot:
+
+```
 streamlit run app/ui/web_ui.py
 ```
+
 Open your browser at the URL provided by Streamlit (usually http://localhost:8501)
 
-Type a message in the input box and press Send
+Type a message in the input box and press ➤ (Send)
 
 Conversation history will appear below the input
 
 ### How to Extend
+
 Add new NLP models in app/nlp/
 
+Update InferenceEngine in inference.py for advanced response generation
 
+Customize UI by modifying components.py and styles.py
+
+Change app settings via .env without modifying the code
