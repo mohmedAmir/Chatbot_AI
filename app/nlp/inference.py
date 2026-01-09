@@ -1,31 +1,37 @@
-# app/nlp/inference.py
-
 import torch
 from app.nlp.model_loader import ModelLoader
+from app.nlp.preprocess import TextPreprocessor
+from app.nlp.retriever import Retriever
 from app.config.settings import MAX_INPUT_LENGTH
 
 
 class InferenceEngine:
-    """
-    Inference engine for the chatbot.
-    Responsible for generating embeddings and responses.
-    """
+    
+    # Smart inference engine using embeddings + retrieval.
 
     def __init__(self):
-        # Load the tokenizer and model from ModelLoader
         self.tokenizer, self.model, self.device = ModelLoader.load()
+        self.retriever = Retriever()
+
+        # Knowledge base (example)
+        self._load_knowledge()
+
+    def _load_knowledge(self):
+        
+        # Load static knowledge into retriever
+        
+        knowledge = [
+            "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بمحاكاة الذكاء البشري.",
+            "Machine learning is a subset of AI that focuses on learning from data.",
+            "يمكن استخدام الشات بوت في خدمة العملاء والتعليم والدعم الفني."
+        ]
+
+        for text in knowledge:
+            clean_text = TextPreprocessor.clean(text)
+            emb = self.generate_embedding(clean_text)
+            self.retriever.add_document(text, emb)
 
     def generate_embedding(self, text: str):
-        """
-        Convert input text into a numerical vector (embedding).
-
-        Args:
-            text (str): Input text string
-
-        Returns:
-            torch.Tensor: Embedding vector of shape (1, hidden_size)
-        """
-        # Tokenize the input text
         inputs = self.tokenizer(
             text,
             max_length=MAX_INPUT_LENGTH,
@@ -33,32 +39,36 @@ class InferenceEngine:
             padding="max_length",
             return_tensors="pt"
         )
-
-        # Move tensors to the device (CPU or GPU)
         inputs = {k: v.to(self.device) for k, v in inputs.items()}
 
-        # Forward pass (no gradient calculation)
         with torch.no_grad():
             outputs = self.model(**inputs)
-            # Take the mean of the last hidden states as the embedding
             embedding = outputs.last_hidden_state.mean(dim=1)
 
-        # Move embedding back to CPU
         return embedding.cpu()
 
-    def generate_response(self, text: str):
-        """
-        Generate a response for the chatbot.
-        Currently a placeholder that echoes the input.
-        Can be extended with advanced conversation models (e.g., FLAN-T5, DialoGPT).
+    def generate_response(self, text: str, language="en", history=None) -> str:
+        
+        # Generate smart response using retrieval.
+        
 
-        Args:
-            text (str): User input text
+        clean_text = TextPreprocessor.clean(text)
+        query_embedding = self.generate_embedding(clean_text)
 
-        Returns:
-            str: Chatbot response
-        """
-        embedding = self.generate_embedding(text)
-        # Placeholder: Echo the user's input
-        response = f"Echo: {text}"
+        # Retrieve relevant knowledge
+        results = self.retriever.retrieve(query_embedding, top_k=2)
+
+        if not results:
+            return "🤖 لا أملك معلومات كافية للإجابة على هذا السؤال."
+
+        # Smart response construction
+        if language == "ar":
+            response = "📌 بناءً على معرفتي:\n"
+            for r in results:
+                response += f"- {r}\n"
+        else:
+            response = "📌 Based on my knowledge:\n"
+            for r in results:
+                response += f"- {r}\n"
+
         return response

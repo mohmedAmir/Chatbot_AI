@@ -1,55 +1,63 @@
 # app/chatbot/controller.py
 
 from app.nlp.inference import InferenceEngine
-from app.config.settings import SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, MAX_HISTORY_LENGTH
+from app.nlp.memory import ChatMemory
+from app.config import settings
+from app.utils.helpers import clean_text, detect_language
+from app.utils.logger import get_logger
 
 
+logger = get_logger(__name__)
+
+# Main Chatbot Controller
 class ChatbotController:
     
-    # Main controller for the chatbot.
-    # Handles language detection, conversation memory, and response generation.
+    # Orchestrates input processing, language detection,
+    # memory handling, and response generation.
 
     def __init__(self):
         self.engine = InferenceEngine()
-        self.history = []  # Conversation history (list of dicts)
-        self.max_history = MAX_HISTORY_LENGTH
+        self.memory = ChatMemory(max_memory=settings.MAX_MEMORY_MESSAGES)
 
-    
-    def detect_language(self, text: str) -> str:
+        logger.info("ChatbotController initialized")
+
+    def get_response(self, user_input: str) -> str:
         
-        # Detect the language of the input text.
-        # Currently a simple check: if Arabic characters exist -> 'ar', else 'en'.
+       # Main method to handle user input and return bot response.
         
-        for ch in text:
-            if '\u0600' <= ch <= '\u06FF':
-                return 'ar'
-        return 'en'
 
-    def add_to_history(self, user_input: str, bot_response: str):
+        if not user_input or not user_input.strip():
+            logger.warning("Empty user input received")
+            return "⚠️ الرجاء إدخال نص."
 
-        # Add a user-bot interaction to the conversation history.
-        # Save conversation to history with limit.
-        
-       
-        self.history.append({"user": user_input, "bot": bot_response})
-        if len(self.history) > self.max_history:
-            self.history.pop(0)  # Remove oldest entry
+        # Clean text
+        cleaned_text = clean_text(user_input)
 
-    def get_response(self, text: str) -> str:
-        """ Main method to get a response from the chatbot.
-            Detect language
-            Generate response via InferenceEngine
-            Store in history """
+        # detect language
+        language = detect_language(cleaned_text)
+        if language not in settings.SUPPORTED_LANGUAGES:
+            language = settings.DEFAULT_LANGUAGE
 
-        # Detect language
-        language = self.detect_language(text)
-        if language not in SUPPORTED_LANGUAGES:
-            language = DEFAULT_LANGUAGE
+        logger.info(f"User input language detected: {language}")
 
-        # Generate response
-        response = self.engine.generate_response(text)
+        # generate response
+        try:
+            response = self.engine.generate_response(
+                cleaned_text,
+                language=language,
+                history=self.memory.get_history()
+            )
+        except Exception as e:
+            logger.error(f"Inference error: {e}")
+            return "❌ حدث خطأ أثناء توليد الرد."
 
-        # Add to history
-        self.add_to_history(text, response)
+        # store in memory
+        self.memory.add_message("user", cleaned_text)
+        self.memory.add_message("bot", response)
 
         return response
+
+    def clear_conversation(self):
+        # Clear chat history
+        self.memory.clear_history()
+        logger.info("Conversation cleared")

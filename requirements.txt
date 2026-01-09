@@ -1,0 +1,11 @@
+streamlit>=1.30.0
+torch>=2.0.0
+transformers>=4.35.0
+sentence-transformers>=2.2.2
+numpy
+scikit-learn
+PyPDF2
+python-docx
+python-dotenv>=1.0.0
+regex
+tqdm
