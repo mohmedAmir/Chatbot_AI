@@ -42,15 +42,6 @@ Key features include:
 
 - User-friendly web interface built with Streamlit
 
-
-## Requirements
-- Python 3.10 or higher
-- Python libraries:
-
-
-```bash
-pip install -r requirements.txt
-```
 ## Project Structure:
 
 ```
@@ -82,6 +73,16 @@ chatbot_ai/
 ```
 
 ## Installation
+
+### Requirements
+- Python 3.10 or higher
+- Python libraries:
+
+
+```bash
+pip install -r requirements.txt
+```
+
 Clone the repository:
 
 ```bash
