@@ -25,12 +25,23 @@ It is lightweight, easy to deploy locally, and can be adapted to different langu
 
 ## Technologies & Model
 
+This chatbot uses the **Qwen/Qwen2.5‑0.5B‑Instruct** model from Hugging Face Transformers, a multilingual instruction‑tuned LLM that supports Arabic and English efficiently. :contentReference[oaicite:6]{index=6}
+
 - Python 3.x
 - Streamlit (UI)
 - Hugging Face Transformers
 - Model: **Qwen/Qwen2.5-0.5B-Instruct** (for conversational AI)
 - Local caching system for conversation history
 - NLP techniques for context-aware responses
+
+### Why Qwen2.5‑0.5B?
+
+- Lightweight and efficient for local deployment
+- Supports multilingual generation including Arabic
+- Suitable for instruction following and conversational tasks
+
+The model is loaded in `app/nlp/model_loader.py` and used for generating responses with context awareness.
+
 
 ## Example Conversation
 
