@@ -2,30 +2,25 @@ import torch
 from app.nlp.model_loader import ModelLoader
 from app.nlp.preprocess import TextPreprocessor
 from app.nlp.retriever import Retriever
+from app.nlp.free_llm import generate_answer
 from app.config.settings import MAX_INPUT_LENGTH
+from app.nlp.free_llm import generate_answer_cached
 
 
 class InferenceEngine:
+    """Smart inference engine: embeddings + retrieval + LLM"""
     
-    # Smart inference engine using embeddings + retrieval.
-
     def __init__(self):
         self.tokenizer, self.model, self.device = ModelLoader.load()
         self.retriever = Retriever()
-
-        # Knowledge base (example)
         self._load_knowledge()
 
     def _load_knowledge(self):
-        
-        # Load static knowledge into retriever
-        
         knowledge = [
             "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بمحاكاة الذكاء البشري.",
             "Machine learning is a subset of AI that focuses on learning from data.",
             "يمكن استخدام الشات بوت في خدمة العملاء والتعليم والدعم الفني."
         ]
-
         for text in knowledge:
             clean_text = TextPreprocessor.clean(text)
             emb = self.generate_embedding(clean_text)
@@ -47,28 +42,19 @@ class InferenceEngine:
 
         return embedding.cpu()
 
-    def generate_response(self, text: str, language="en", history=None) -> str:
-        
-        # Generate smart response using retrieval.
-        
-
+    def generate_response(self, text: str, language="ar", history=None) -> str:
         clean_text = TextPreprocessor.clean(text)
-        query_embedding = self.generate_embedding(clean_text)
 
-        # Retrieve relevant knowledge
-        results = self.retriever.retrieve(query_embedding, top_k=2)
+        # 🔹 تحيات فورية
+        greetings = ["hello", "hi", "hey", "مرحبا", "السلام عليكم"]
+        if clean_text.lower() in greetings:
+            return "👋 مرحبًا! كيف أقدر أساعدك؟" if language == "ar" else "👋 Hello! How can I help you?"
+
+        query_embedding = self.generate_embedding(clean_text)
+        results = self.retriever.retrieve(query_embedding, top_k=3)
 
         if not results:
             return "🤖 لا أملك معلومات كافية للإجابة على هذا السؤال."
 
-        # Smart response construction
-        if language == "ar":
-            response = "📌 بناءً على معرفتي:\n"
-            for r in results:
-                response += f"- {r}\n"
-        else:
-            response = "📌 Based on my knowledge:\n"
-            for r in results:
-                response += f"- {r}\n"
-
-        return response
+        context = "\n".join(results)
+        return generate_answer_cached(question=text, context=context, language=language)

@@ -18,3 +18,17 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Lint / type check
+.mypy_cache/
+
+# Data files (local / private)
+data/
+*.csv
+*.json
+*.pdf
+*.docx
