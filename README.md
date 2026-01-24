@@ -13,34 +13,33 @@ This chatbot is designed to simulate human-like conversations and can be used in
 The system leverages **advanced natural language processing (NLP) techniques** to understand user queries and generate context-aware responses.  
 It is lightweight, easy to deploy locally, and can be adapted to different languages or datasets.  
 
-Key features include:
-
-
 ---
 
-### Features
+## Key Features
 
-- Modular, clean project structure
+- Fast and accurate responses
+- Smart context management for meaningful conversations
+- Lightweight and easy to deploy locally
+- Multilingual support (Arabic & English)
+- Adaptable to different datasets and domains
 
-- Streamlit web UI for chat interaction
+## Technologies & Model
 
-- NLP layer for embedding and response generation
+- Python 3.x
+- Streamlit (UI)
+- Hugging Face Transformers
+- Model: **Qwen/Qwen2.5-0.5B-Instruct** (for conversational AI)
+- Local caching system for conversation history
+- NLP techniques for context-aware responses
 
-- Multi-language input support (Arabic & English)
+## Example Conversation
 
-- Chat history stored in memory
+**User:** Hello, how can I improve my coding skills?  
+**Chatbot:** You can start with Python tutorials, practice small projects, and gradually learn frameworks like Streamlit or Transformers.  
 
-- Easy to extend with new AI models
+**User:** أريد تعلم تحليل النصوص باللغة العربية  
+**Chatbot:** يمكنك استخدام مكتبات مثل NLTK و SpaCy، مع نماذج جاهزة مثل Qwen2.5-Instruct لدعم العربية.
 
-- Fast and responsive answers using cached results  
-
-- Ability to remember recent conversation context while ignoring irrelevant messages like greetings 
-
-- Direct, concise answers without unnecessary explanations 
-
-- Automatic language detection between Arabic and English  
-
-- User-friendly web interface built with Streamlit
 
 ## Project Structure:
 
